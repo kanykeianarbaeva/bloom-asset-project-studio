@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Bloom is a client-only diary: persistent user data belongs in localStorage and tab-session state in sessionStorage; do not add accounts or a backend.
+- Keep desk interactions in `src/components/bloom/` separate from the replaceable illustration layers so the author's original PNG assets can be dropped in without rewriting behavior.
+

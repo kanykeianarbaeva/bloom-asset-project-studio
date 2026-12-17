@@ -1,14 +1,41 @@
-export type SceneItemId =
-  "diary" | "pen" | "notes" | "binder" | "star-1" | "star-2" | "star-3" | "star-4" | "star-5";
+import type { BloomLanguage } from "@/lib/bloom-settings";
 
-export const sceneItemCopy: Record<SceneItemId, { title: string; description: string }> = {
+export type SceneItemId =
+  | "lamp"
+  | "diary"
+  | "pen"
+  | "notes"
+  | "binder"
+  | "star-1"
+  | "star-2"
+  | "star-3"
+  | "star-4"
+  | "star-5";
+
+interface SceneItemCopy {
+  title: string;
+  description: string;
+}
+
+const itemCopy = {
+  lamp: { title: "Лампа", description: "нажми, чтобы изменить свет" },
   diary: { title: "Дневник", description: "свободные записи сегодняшнего дня" },
   pen: { title: "Перьевая ручка", description: "новая запись в дневнике" },
   notes: { title: "Стопка заметок", description: "чек-ин сегодняшнего дня" },
   binder: { title: "Биндер", description: "календарь настроения" },
-  "star-1": { title: "Звезда-стикер", description: "маленькое украшение для страниц" },
-  "star-2": { title: "Звезда-стикер", description: "маленькое украшение для страниц" },
-  "star-3": { title: "Звезда-стикер", description: "маленькое украшение для страниц" },
-  "star-4": { title: "Звезда-стикер", description: "маленькое украшение для страниц" },
-  "star-5": { title: "Звезда-стикер", description: "маленькое украшение для страниц" },
+  star: { title: "Звезда-стикер", description: "маленькое украшение для страниц" },
 };
+
+const itemCopyEn = {
+  lamp: { title: "Lamp", description: "click to change the light" },
+  diary: { title: "Diary", description: "free writing for today" },
+  pen: { title: "Fountain pen", description: "a new diary entry" },
+  notes: { title: "Notes", description: "today’s check-in" },
+  binder: { title: "Binder clip", description: "your mood calendar" },
+  star: { title: "Star sticker", description: "a little decoration for your pages" },
+};
+
+export function getSceneItemCopy(item: SceneItemId, language: BloomLanguage): SceneItemCopy {
+  const key = item.startsWith("star-") ? "star" : item;
+  return language === "en" ? itemCopyEn[key] : itemCopy[key];
+}

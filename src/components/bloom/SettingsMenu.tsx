@@ -1,16 +1,54 @@
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { BloomTheme } from "@/lib/bloom-settings";
+import type { BloomLanguage, BloomTheme } from "@/lib/bloom-settings";
+import { BloomLogo } from "./BloomLogo";
 
 interface SettingsMenuProps {
   theme: BloomTheme;
+  language: BloomLanguage;
+  soundEnabled: boolean;
   onThemeChange: (theme: BloomTheme) => void;
+  onLanguageChange: (language: BloomLanguage) => void;
+  onSoundToggle: () => void;
 }
 
-export function SettingsMenu({ theme, onThemeChange }: SettingsMenuProps) {
+const menuCopy = {
+  ru: {
+    open: "Открыть меню",
+    close: "Закрыть меню",
+    settings: "Настройки Bloom",
+    time: "Время суток",
+    day: "День",
+    night: "Ночь",
+    language: "Переключить на английский",
+    soundOn: "Включить звуки",
+    soundOff: "Выключить звуки",
+  },
+  en: {
+    open: "Open menu",
+    close: "Close menu",
+    settings: "Bloom settings",
+    time: "Time of day",
+    day: "Day",
+    night: "Night",
+    language: "Switch to Russian",
+    soundOn: "Turn sounds on",
+    soundOff: "Turn sounds off",
+  },
+};
+
+export function SettingsMenu({
+  theme,
+  language,
+  soundEnabled,
+  onThemeChange,
+  onLanguageChange,
+  onSoundToggle,
+}: SettingsMenuProps) {
   const [open, setOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const copy = menuCopy[language];
 
   useEffect(() => {
     if (!open) return;
@@ -38,11 +76,11 @@ export function SettingsMenu({ theme, onThemeChange }: SettingsMenuProps) {
         ref={menuButtonRef}
         className="menu-trigger"
         type="button"
-        aria-label="Открыть меню"
+        aria-label={copy.open}
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <Menu aria-hidden="true" size={25} strokeWidth={1.7} />
+        <Menu aria-hidden="true" size={24} strokeWidth={1.7} />
       </button>
 
       {open ? (
@@ -50,56 +88,79 @@ export function SettingsMenu({ theme, onThemeChange }: SettingsMenuProps) {
           <button
             className="menu-backdrop"
             type="button"
-            aria-label="Закрыть меню"
+            aria-label={copy.close}
             onClick={closeMenu}
           />
           <aside
             className="settings-panel"
             role="dialog"
             aria-modal="true"
-            aria-label="Настройки Bloom"
+            aria-label={copy.settings}
+            data-testid="settings-panel"
           >
             <div className="settings-heading">
-              <div>
-                <span className="settings-eyebrow">твоё безопасное место</span>
-                <h2>Атмосфера</h2>
-              </div>
+              <BloomLogo compact />
               <button
                 ref={closeButtonRef}
                 className="menu-close"
                 type="button"
-                aria-label="Закрыть меню"
+                aria-label={copy.close}
                 onClick={closeMenu}
               >
-                <X aria-hidden="true" size={22} strokeWidth={1.7} />
+                <X aria-hidden="true" size={21} strokeWidth={1.7} />
               </button>
             </div>
 
-            <div className="theme-setting">
-              <span className="setting-label">Время суток</span>
-              <div className="theme-options" role="group" aria-label="Время суток">
+            <div className="settings-controls">
+              <div className="theme-options" role="group" aria-label={copy.time}>
                 <button
                   type="button"
                   className="theme-option"
+                  aria-label={copy.day}
                   aria-pressed={theme === "day"}
+                  title={copy.day}
                   onClick={() => onThemeChange("day")}
                 >
-                  <Sun aria-hidden="true" size={20} strokeWidth={1.6} />
-                  День
+                  <Sun aria-hidden="true" size={23} strokeWidth={1.5} />
                 </button>
                 <button
                   type="button"
                   className="theme-option"
+                  aria-label={copy.night}
                   aria-pressed={theme === "night"}
+                  title={copy.night}
                   onClick={() => onThemeChange("night")}
                 >
-                  <Moon aria-hidden="true" size={19} strokeWidth={1.6} />
-                  Ночь
+                  <Moon aria-hidden="true" size={22} strokeWidth={1.5} />
+                </button>
+              </div>
+
+              <div className="menu-toggles">
+                <button
+                  type="button"
+                  className="menu-icon-button language-option"
+                  aria-label={copy.language}
+                  title={copy.language}
+                  onClick={() => onLanguageChange(language === "ru" ? "en" : "ru")}
+                >
+                  {language.toUpperCase()}
+                </button>
+                <button
+                  type="button"
+                  className="menu-icon-button"
+                  aria-label={soundEnabled ? copy.soundOff : copy.soundOn}
+                  aria-pressed={soundEnabled}
+                  title={soundEnabled ? copy.soundOff : copy.soundOn}
+                  onClick={onSoundToggle}
+                >
+                  {soundEnabled ? (
+                    <Volume2 aria-hidden="true" size={22} strokeWidth={1.6} />
+                  ) : (
+                    <VolumeX aria-hidden="true" size={22} strokeWidth={1.6} />
+                  )}
                 </button>
               </div>
             </div>
-
-            <p className="settings-note">Bloom хранит твои настройки только на этом устройстве.</p>
           </aside>
         </div>
       ) : null}

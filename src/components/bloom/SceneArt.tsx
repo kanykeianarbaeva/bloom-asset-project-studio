@@ -1,12 +1,16 @@
 import type { CSSProperties } from "react";
 import dayDeskAsset from "@/assets/concept_desk_day_v5.jpg.asset.json";
 import nightDeskAsset from "@/assets/concept_desk_night_v5.jpg.asset.json";
-import { sceneItemCopy, type SceneItemId } from "./scene-items";
+import type { BloomLanguage } from "@/lib/bloom-settings";
+import { getSceneItemCopy, type SceneItemId } from "./scene-items";
 
 interface SceneArtProps {
   theme: "day" | "night";
+  language: BloomLanguage;
+  lampOn: boolean;
   onPreviewItem: (item: SceneItemId | null) => void;
   onActivateItem: (item: SceneItemId) => void;
+  onToggleLamp: () => void;
 }
 
 interface Hotspot {
@@ -16,6 +20,11 @@ interface Hotspot {
 }
 
 const hotspots: Hotspot[] = [
+  {
+    id: "lamp",
+    className: "hotspot-lamp",
+    style: { left: "6.2%", top: "0.5%", width: "28%", height: "36.5%" },
+  },
   {
     id: "diary",
     className: "hotspot-diary",
@@ -63,20 +72,26 @@ const hotspots: Hotspot[] = [
   },
 ];
 
-export function SceneArt({ theme, onPreviewItem, onActivateItem }: SceneArtProps) {
+export function SceneArt({
+  theme,
+  language,
+  lampOn,
+  onPreviewItem,
+  onActivateItem,
+  onToggleLamp,
+}: SceneArtProps) {
+  const sceneLabel =
+    language === "en" ? "A cosy desk with a diary" : "Уютный стол с дневником";
+
   return (
-    <div
-      className="desk-art photo-scene"
-      role="group"
-      aria-label={
-        theme === "night" ? "Уютный ночной стол с дневником" : "Уютный дневной стол с дневником"
-      }
-    >
+    <div className="desk-art photo-scene" role="group" aria-label={sceneLabel} data-lamp={lampOn ? "on" : "off"}>
       <img
         className={`desk-photo night-photo ${theme === "night" ? "is-visible" : ""}`}
         data-testid="night-layer"
         src={nightDeskAsset.url}
         alt=""
+        width={1536}
+        height={864}
         draggable={false}
         fetchPriority="high"
       />
@@ -85,9 +100,14 @@ export function SceneArt({ theme, onPreviewItem, onActivateItem }: SceneArtProps
         data-testid="day-layer"
         src={dayDeskAsset.url}
         alt=""
+        width={1536}
+        height={864}
         draggable={false}
         fetchPriority="high"
       />
+
+      <div className={`lamp-light ${lampOn ? "" : "is-off"}`} aria-hidden="true" />
+      <div className={`lamp-off-shade ${lampOn ? "" : "is-visible"}`} aria-hidden="true" />
 
       <div className={`live-steam ${theme === "day" ? "day-steam" : ""}`} aria-hidden="true">
         <span />
@@ -102,21 +122,33 @@ export function SceneArt({ theme, onPreviewItem, onActivateItem }: SceneArtProps
       </div>
 
       {hotspots.map(({ id, className, style }) => {
-        const copy = sceneItemCopy[id];
+        const copy = getSceneItemCopy(id, language);
         const starNumber = id.startsWith("star-") ? ` ${id.slice(-1)}` : "";
+        const lampLabel = lampOn
+          ? language === "en"
+            ? "Turn off the lamp"
+            : "Выключить лампу"
+          : language === "en"
+            ? "Turn on the lamp"
+            : "Включить лампу";
+
         return (
           <button
             key={id}
             type="button"
             className={`scene-hotspot ${className}`}
             style={style}
-            aria-label={`${copy.title}${starNumber}`}
+            aria-label={id === "lamp" ? lampLabel : `${copy.title}${starNumber}`}
+            aria-pressed={id === "lamp" ? lampOn : undefined}
             data-testid={`scene-${id}`}
             onPointerEnter={() => onPreviewItem(id)}
             onPointerLeave={() => onPreviewItem(null)}
             onFocus={() => onPreviewItem(id)}
             onBlur={() => onPreviewItem(null)}
-            onClick={() => onActivateItem(id)}
+            onClick={() => {
+              if (id === "lamp") onToggleLamp();
+              onActivateItem(id);
+            }}
           />
         );
       })}

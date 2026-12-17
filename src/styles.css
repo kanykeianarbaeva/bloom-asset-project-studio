@@ -12,7 +12,7 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: var(--radius) + 8px;
+  --radius-2xl: calc(var(--radius) + 8px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -46,28 +46,9 @@
   --color-indigo: var(--indigo);
   --color-teal: var(--teal);
   --color-pink: var(--pink);
-  --color-room: var(--room);
-  --color-rug: var(--rug);
-  --color-chair: var(--chair);
-  --color-table-shadow: var(--table-shadow);
-  --color-window-frame: var(--window-frame);
-  --color-window-glass: var(--window-glass);
-  --color-diary: var(--diary);
-  --color-diary-edge: var(--diary-edge);
-  --color-diary-strap: var(--diary-strap);
-  --color-stitch: var(--stitch);
-  --color-brass: var(--brass);
-  --color-lamp-shade: var(--lamp-shade);
-  --color-coaster: var(--coaster);
-  --color-tea: var(--tea);
-  --color-note-shadow: var(--note-shadow);
-  --color-note-line: var(--note-line);
-  --color-binder: var(--binder);
-  --color-pen: var(--pen);
-  --color-amethyst: var(--amethyst);
-  --color-rose-quartz: var(--rose-quartz);
-  --color-clear-quartz: var(--clear-quartz);
-  --color-leaf-line: var(--leaf-line);
+  --color-night-ink: var(--night-ink);
+  --color-sprout: var(--sprout);
+  --color-sprout-ink: var(--sprout-ink);
   --font-handwritten: "Caveat", cursive;
   --font-interface: "Nunito", sans-serif;
 }
@@ -107,39 +88,27 @@
   --indigo: oklch(0.5646 0.1307 281.38);
   --teal: oklch(0.4684 0.0487 227.91);
   --pink: oklch(0.7825 0.1066 4.14);
-  --room: oklch(0.8985 0.057 71.3);
-  --rug: oklch(0.7958 0.0556 119.08);
-  --chair: oklch(0.6505 0.1047 30.62);
-  --table-shadow: oklch(0.3374 0.042 41.86);
-  --window-frame: oklch(0.8985 0.057 71.3);
-  --window-glass: oklch(0.9237 0.059 204.11);
-  --diary: oklch(0.3374 0.042 41.86);
-  --diary-edge: oklch(0.5241 0.0699 49.75);
-  --diary-strap: oklch(0.3374 0.042 41.86);
-  --stitch: oklch(0.7628 0.1016 73.54);
-  --brass: oklch(0.7191 0.1034 77.87);
-  --lamp-shade: oklch(0.8985 0.057 71.3);
-  --coaster: oklch(0.7958 0.0556 119.08);
-  --tea: oklch(0.464 0.071 40.22);
-  --note-shadow: oklch(0.6505 0.1047 30.62);
-  --note-line: oklch(0.7329 0.1155 30.64);
-  --binder: oklch(0.3374 0.042 41.86);
-  --pen: oklch(0.4684 0.0487 227.91);
-  --amethyst: oklch(0.5646 0.1307 281.38);
-  --rose-quartz: oklch(0.7825 0.1066 4.14);
-  --clear-quartz: oklch(0.9237 0.059 204.11);
-  --leaf-line: oklch(0.4684 0.0487 227.91);
   --night-ink: oklch(0.2803 0.0368 308.16);
+  --sprout: oklch(0.7958 0.0556 119.08);
+  --sprout-ink: oklch(0.4684 0.0487 227.91);
+  --menu-surface: var(--paper);
+  --menu-foreground: var(--coffee);
+  --control-surface: oklch(0.9491 0.0416 75.44 / 76%);
+  --caption-surface: oklch(0.9491 0.0416 75.44 / 82%);
+  --caption-foreground: var(--coffee);
+  --header-scrim: oklch(0.9491 0.0416 75.44 / 42%);
   color-scheme: light;
 }
 
 .bloom-app[data-theme="night"] {
   --background: oklch(0.2803 0.0368 308.16);
   --foreground: oklch(0.9491 0.0416 75.44);
-  --room: oklch(0.3781 0.0775 310.96);
-  --rug: oklch(0.5646 0.1307 281.38);
-  --window-glass: oklch(0.2803 0.0368 308.16);
-  --lamp-shade: oklch(0.8675 0.1147 75.78);
+  --menu-surface: oklch(0.3374 0.051 309.5);
+  --menu-foreground: var(--paper);
+  --control-surface: oklch(0.2803 0.0368 308.16 / 54%);
+  --caption-surface: oklch(0.2803 0.0368 308.16 / 66%);
+  --caption-foreground: var(--paper);
+  --header-scrim: oklch(0.2803 0.0368 308.16 / 52%);
   color-scheme: dark;
 }
 
@@ -169,10 +138,11 @@
 }
 
 .bloom-app {
-  min-height: 100svh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
+  position: relative;
   isolation: isolate;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
   background: var(--background);
   color: var(--foreground);
   transition:
@@ -181,13 +151,20 @@
 }
 
 .bloom-header {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 20;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 24px;
-  padding: 26px 46px 8px;
+  padding: 24px 32px 54px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--header-scrim), transparent);
+}
+
+.bloom-header > * {
+  pointer-events: auto;
 }
 
 .bloom-header h1 {
@@ -198,23 +175,56 @@
   line-height: 1;
   letter-spacing: 0.01em;
   text-align: center;
+  text-shadow: 0 2px 18px color-mix(in oklab, var(--night-ink) 24%, transparent);
 }
 
-.brand {
-  justify-self: start;
+.bloom-logo {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  justify-self: start;
+  gap: 8px;
+  min-width: 0;
+  color: inherit;
   font-family: var(--font-handwritten);
-  font-size: 2rem;
+  font-size: 2.15rem;
   font-weight: 600;
   line-height: 1;
 }
 
-.bloom-mark {
-  width: 35px;
-  height: 35px;
-  transform: rotate(-8deg);
+.bloom-logo-mark {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  overflow: visible;
+  transform: rotate(-5deg);
+}
+
+.sprout-leaf {
+  fill: var(--sprout);
+  stroke: var(--sprout-ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.sprout-leaf-right {
+  fill: color-mix(in oklab, var(--sprout) 84%, var(--moon));
+}
+
+.sprout-stem,
+.sprout-ground {
+  fill: none;
+  stroke: var(--sprout-ink);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.bloom-logo--compact {
+  font-size: 2.35rem;
+}
+
+.bloom-logo--compact .bloom-logo-mark {
+  width: 40px;
+  height: 40px;
 }
 
 .menu-trigger,
@@ -222,14 +232,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   padding: 0;
-  border: 1px solid color-mix(in oklab, currentColor 25%, transparent);
+  border: 1px solid color-mix(in oklab, currentColor 24%, transparent);
   border-radius: 999px;
-  background: transparent;
+  background: var(--control-surface);
   color: inherit;
   cursor: pointer;
+  backdrop-filter: blur(14px);
   transition:
     background-color 180ms ease,
     translate 180ms ease;
@@ -242,49 +253,49 @@
 .menu-trigger:hover,
 .menu-close:hover {
   translate: 0 -2px;
-  background: color-mix(in oklab, currentColor 9%, transparent);
+  background: color-mix(in oklab, currentColor 12%, transparent);
 }
 
 .menu-trigger:focus-visible,
 .menu-close:focus-visible,
 .theme-option:focus-visible,
+.menu-icon-button:focus-visible,
 .menu-backdrop:focus-visible {
   outline: 3px solid var(--ring);
   outline-offset: 4px;
 }
 
+.bloom-main,
+.desk-section,
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
 .bloom-main {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
-  padding: 0 28px;
+  z-index: 1;
 }
 
 .desk-section {
-  width: min(1200px, 100%);
-  margin: auto;
+  margin: 0;
 }
 
 .scene-canvas {
-  width: min(100%, calc((100svh - 205px) * 1.7778));
-  min-width: 0;
-  aspect-ratio: 16 / 9;
-  margin-inline: auto;
+  overflow: hidden;
+  background: var(--night-ink);
 }
 
 .desk-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.photo-scene {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 177.7778svh);
+  height: max(100svh, 56.25vw);
   overflow: hidden;
-  border-radius: 18px;
-  box-shadow: 0 28px 70px color-mix(in oklab, var(--night-ink) 28%, transparent);
+  transform: translate(-50%, -50%);
+  background: var(--night-ink);
 }
 
 .desk-photo {
@@ -302,11 +313,49 @@
   opacity: 1;
 }
 
+.lamp-light,
+.lamp-off-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 750ms ease;
+}
+
+.lamp-light {
+  z-index: 2;
+  opacity: 0.52;
+  background: radial-gradient(
+    ellipse at 23% 22%,
+    color-mix(in oklab, var(--sun) 32%, transparent) 0%,
+    transparent 47%
+  );
+  mix-blend-mode: screen;
+}
+
+.bloom-app[data-theme="day"] .lamp-light {
+  opacity: 0.13;
+}
+
+.lamp-light.is-off {
+  opacity: 0;
+}
+
+.lamp-off-shade {
+  z-index: 3;
+  opacity: 0;
+  background: color-mix(in oklab, var(--night-ink) 52%, transparent);
+  backdrop-filter: brightness(0.76) saturate(0.78);
+}
+
+.lamp-off-shade.is-visible {
+  opacity: 1;
+}
+
 .scene-hotspot {
   position: absolute;
-  z-index: 4;
+  z-index: 6;
   padding: 0;
-  border: 2px solid transparent;
+  border: 1px solid transparent;
   border-radius: 24px;
   background: transparent;
   cursor: pointer;
@@ -320,12 +369,10 @@
 
 .scene-hotspot:hover,
 .scene-hotspot:focus-visible {
-  translate: 0 -6px;
-  border-color: color-mix(in oklab, var(--paper) 72%, transparent);
+  translate: 0 -5px;
+  border-color: color-mix(in oklab, var(--paper) 52%, transparent);
   background: color-mix(in oklab, var(--paper) 5%, transparent);
-  box-shadow:
-    0 12px 24px color-mix(in oklab, var(--night-ink) 24%, transparent),
-    inset 0 0 0 1px color-mix(in oklab, var(--coffee) 20%, transparent);
+  box-shadow: 0 12px 24px color-mix(in oklab, var(--night-ink) 20%, transparent);
 }
 
 .scene-hotspot:focus-visible {
@@ -333,64 +380,84 @@
   box-shadow: 0 0 0 4px color-mix(in oklab, var(--sun) 32%, transparent);
 }
 
+.hotspot-lamp {
+  border-radius: 46% 46% 40% 40%;
+}
+
 .hotspot-diary {
   border-radius: 28px;
 }
+
 .hotspot-pen {
   border-radius: 999px;
 }
+
 .hotspot-notes {
   border-radius: 16px;
 }
+
 .hotspot-binder {
   border-radius: 42% 42% 24% 24%;
 }
+
 .hotspot-star {
   border-radius: 42%;
 }
 
 .live-steam {
   position: absolute;
-  z-index: 3;
-  left: 19.2%;
-  top: 20.5%;
-  width: 8%;
-  height: 16%;
+  z-index: 4;
+  left: 18.7%;
+  top: 22.5%;
+  width: 9%;
+  height: 19%;
   pointer-events: none;
 }
 
 .live-steam span {
   position: absolute;
   bottom: 0;
-  width: 18px;
-  height: 68px;
-  border-left: 4px solid color-mix(in oklab, var(--paper) 62%, transparent);
+  width: 28px;
+  height: 82px;
   border-radius: 50%;
   opacity: 0;
-  animation: photo-steam 3.6s ease-in-out infinite;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklab, var(--paper) 46%, transparent) 0%,
+    transparent 68%
+  );
+  filter: blur(8px);
+  animation: soft-steam 5.2s ease-in-out infinite;
 }
 
 .live-steam span:nth-child(1) {
-  left: 12%;
+  left: 18%;
 }
+
 .live-steam span:nth-child(2) {
-  left: 48%;
-  height: 82px;
-  animation-delay: -1.2s;
+  left: 46%;
+  height: 98px;
+  animation-delay: -1.8s;
 }
+
 .live-steam span:nth-child(3) {
-  left: 78%;
-  height: 55px;
-  animation-delay: -2.3s;
+  left: 68%;
+  height: 70px;
+  animation-delay: -3.4s;
 }
+
 .live-steam.day-steam span {
-  border-left-color: color-mix(in oklab, var(--coffee) 30%, transparent);
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in oklab, var(--coffee) 24%, transparent) 0%,
+    transparent 68%
+  );
 }
 
 .scene-dust {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 4;
   opacity: 0;
   pointer-events: none;
   transition: opacity 800ms ease;
@@ -413,16 +480,19 @@
   left: 70%;
   top: 26%;
 }
+
 .scene-dust span:nth-child(2) {
   left: 79%;
   top: 40%;
   animation-delay: -1.5s;
 }
+
 .scene-dust span:nth-child(3) {
   left: 62%;
   top: 48%;
   animation-delay: -3s;
 }
+
 .scene-dust span:nth-child(4) {
   left: 87%;
   top: 21%;
@@ -430,16 +500,30 @@
 }
 
 .scene-caption {
-  min-height: 40px;
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: -4px;
-  padding: 4px 16px;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 18px;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in oklab, var(--caption-foreground) 14%, transparent);
+  border-radius: 999px;
+  background: var(--caption-surface);
+  color: var(--caption-foreground);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 35px color-mix(in oklab, var(--night-ink) 15%, transparent);
+  pointer-events: none;
   text-align: center;
-  font-size: 0.87rem;
-  letter-spacing: 0.025em;
+  font-size: 0.84rem;
+  letter-spacing: 0.02em;
 }
 
 .scene-caption p {
@@ -452,18 +536,7 @@
 
 .caption-sparkle {
   color: var(--sun);
-  font-size: 1rem;
-}
-
-.bloom-footer {
-  display: flex;
-  justify-content: center;
-  gap: 9px;
-  padding: 6px 24px 24px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  opacity: 0.66;
+  font-size: 0.95rem;
 }
 
 .menu-layer {
@@ -479,85 +552,64 @@
   height: 100%;
   padding: 0;
   border: 0;
-  background: color-mix(in oklab, var(--night-ink) 68%, transparent);
+  background: color-mix(in oklab, var(--night-ink) 58%, transparent);
+  backdrop-filter: blur(3px);
   cursor: default;
   animation: fade-in 220ms ease both;
 }
 
 .settings-panel {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: min(410px, 100%);
-  height: 100%;
-  padding: 38px 34px;
+  inset: 16px 16px auto auto;
+  width: min(350px, calc(100% - 32px));
+  padding: 24px;
   overflow-y: auto;
-  background: var(--paper);
-  color: var(--coffee);
-  box-shadow: -20px 0 60px color-mix(in oklab, var(--night-ink) 25%, transparent);
-  animation: panel-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  border: 1px solid color-mix(in oklab, var(--menu-foreground) 16%, transparent);
+  border-radius: 26px;
+  background: var(--menu-surface);
+  color: var(--menu-foreground);
+  box-shadow: 0 24px 70px color-mix(in oklab, var(--night-ink) 30%, transparent);
+  animation: panel-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .settings-heading {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding-bottom: 31px;
-  border-bottom: 1px solid color-mix(in oklab, var(--coffee) 18%, transparent);
-}
-
-.settings-eyebrow {
-  display: block;
-  margin-bottom: 8px;
-  font-size: 0.67rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  opacity: 0.65;
-}
-
-.settings-heading h2 {
-  margin: 0;
-  font-family: var(--font-handwritten);
-  font-size: 2.8rem;
-  font-weight: 600;
-  line-height: 1;
+  margin-bottom: 24px;
 }
 
 .menu-close {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
+  background: color-mix(in oklab, currentColor 6%, transparent);
 }
 
-.theme-setting {
-  padding-top: 31px;
+.settings-controls {
+  display: grid;
+  gap: 12px;
 }
 
-.setting-label {
-  display: block;
-  margin-bottom: 13px;
-  font-size: 0.82rem;
-  font-weight: 700;
-}
-
-.theme-options {
+.theme-options,
+.menu-toggles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
 
-.theme-option {
+.theme-option,
+.menu-icon-button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  min-height: 52px;
-  padding: 12px 16px;
-  border: 1px solid color-mix(in oklab, var(--coffee) 24%, transparent);
-  border-radius: 14px;
-  background: transparent;
-  color: var(--coffee);
+  min-height: 58px;
+  padding: 12px;
+  border: 1px solid color-mix(in oklab, currentColor 18%, transparent);
+  border-radius: 16px;
+  background: color-mix(in oklab, currentColor 5%, transparent);
+  color: inherit;
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -565,121 +617,46 @@
     box-shadow 180ms ease;
 }
 
-.theme-option:hover {
+.menu-icon-button {
+  min-height: 50px;
+}
+
+.theme-option:hover,
+.menu-icon-button:hover {
   translate: 0 -2px;
-  background: var(--paper-deep);
+  background: color-mix(in oklab, currentColor 10%, transparent);
 }
 
 .theme-option[aria-pressed="true"] {
   background: var(--sun);
-  box-shadow: inset 0 0 0 2px var(--coffee);
+  color: var(--coffee);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--coffee) 60%, transparent);
 }
 
-.settings-note {
-  margin: 32px 0 0;
-  padding-top: 22px;
-  border-top: 1px solid color-mix(in oklab, var(--coffee) 18%, transparent);
-  font-family: var(--font-handwritten);
-  font-size: 1.35rem;
-  line-height: 1.35;
-  text-align: center;
-  opacity: 0.76;
+.language-option {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
 }
 
-.calendar-title {
-  fill: var(--coffee);
-  font-family: var(--font-handwritten);
-  font-size: 27px;
-  font-weight: 600;
+.menu-icon-button[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--sage) 32%, transparent);
 }
 
-.calendar-numbers {
-  fill: var(--coffee);
-  font-family: var(--font-handwritten);
-  font-size: 16px;
-  font-weight: 500;
-}
-
-.day-light,
-.night-light {
-  opacity: 0;
-  transition: opacity 1100ms ease;
-}
-
-.day-light.is-visible,
-.night-light.is-visible {
-  opacity: 1;
-}
-
-.window-moon,
-.window-stars,
-.lampshade-stars {
-  opacity: 1;
-  transition: opacity 700ms ease;
-}
-
-.bloom-app[data-theme="day"] .window-moon,
-.bloom-app[data-theme="day"] .window-stars,
-.bloom-app[data-theme="day"] .lampshade-stars {
-  opacity: 0;
-}
-
-.steam path {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: steam-rise 3.4s ease-in-out infinite;
-}
-
-.steam .steam-two {
-  animation-delay: -1.3s;
-}
-
-.steam .steam-three {
-  animation-delay: -2.2s;
-}
-
-.plant-leaves {
-  transform-box: fill-box;
-  transform-origin: center bottom;
-  animation: plant-sway 5.5s ease-in-out infinite;
-}
-
-.lampshade-stars {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: star-glow 3s ease-in-out infinite;
-}
-
-.dust-motes circle {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dust-float 6s ease-in-out infinite;
-}
-
-.dust-motes .dust-two {
-  animation-delay: -1.5s;
-}
-.dust-motes .dust-three {
-  animation-delay: -3.2s;
-}
-.dust-motes .dust-four {
-  animation-delay: -4.5s;
-}
-
-@keyframes photo-steam {
+@keyframes soft-steam {
   0% {
     opacity: 0;
-    transform: translate(0, 12px) scaleX(0.85);
+    transform: translate(0, 14px) scale(0.8);
   }
   35% {
-    opacity: 0.55;
+    opacity: 0.48;
   }
-  75% {
-    opacity: 0.3;
+  72% {
+    opacity: 0.24;
   }
   100% {
     opacity: 0;
-    transform: translate(10px, -24px) scaleX(1.15);
+    transform: translate(14px, -32px) scale(1.35);
   }
 }
 
@@ -695,38 +672,6 @@
   }
 }
 
-@keyframes plant-sway {
-  0%,
-  100% {
-    transform: rotate(-1.5deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
-}
-
-@keyframes star-glow {
-  0%,
-  100% {
-    opacity: 0.68;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes dust-float {
-  0%,
-  100% {
-    opacity: 0.2;
-    transform: translate(0, 6px);
-  }
-  50% {
-    opacity: 0.8;
-    transform: translate(10px, -12px);
-  }
-}
-
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -738,38 +683,39 @@
 
 @keyframes panel-in {
   from {
-    transform: translateX(100%);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
   }
   to {
-    transform: translateX(0);
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 
 @media (max-width: 700px) {
   .bloom-header {
     gap: 10px;
-    padding: 20px 18px 4px;
+    padding: 18px 16px 44px;
   }
 
-  .brand span {
+  .bloom-header > .bloom-logo > span {
     display: none;
   }
 
   .bloom-header h1 {
-    font-size: 2.2rem;
-  }
-
-  .bloom-main {
-    padding-inline: 8px;
+    font-size: 2.15rem;
   }
 
   .scene-caption {
-    font-size: 0.75rem;
+    bottom: 12px;
+    gap: 8px;
+    padding: 8px 13px;
+    font-size: 0.73rem;
   }
 
-  .bloom-footer {
-    padding-bottom: 18px;
-    font-size: 0.62rem;
+  .settings-panel {
+    inset: 12px 12px auto auto;
+    width: calc(100% - 24px);
   }
 }
 
@@ -778,9 +724,12 @@
   .scene-hotspot,
   .desk-photo,
   .scene-dust,
+  .lamp-light,
+  .lamp-off-shade,
   .menu-trigger,
   .menu-close,
-  .theme-option {
+  .theme-option,
+  .menu-icon-button {
     transition-duration: 0.01ms;
   }
 

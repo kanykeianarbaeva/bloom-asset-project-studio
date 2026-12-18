@@ -284,18 +284,20 @@
 
 .scene-canvas {
   overflow: hidden;
-  background: var(--night-ink);
+  background: var(--background);
+  transition: background-color 900ms ease;
 }
 
 .desk-art {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100vw, 177.7778svh);
-  height: max(100svh, 56.25vw);
+  width: min(100vw, 177.7778svh);
+  height: min(100svh, 56.25vw);
   overflow: hidden;
   transform: translate(-50%, -50%);
-  background: var(--night-ink);
+  background: var(--background);
+  transition: background-color 900ms ease;
 }
 
 .desk-photo {
@@ -384,24 +386,48 @@
   border-radius: 46% 46% 40% 40%;
 }
 
-.hotspot-diary {
-  border-radius: 28px;
+.scene-object {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 260ms ease;
 }
 
-.hotspot-pen {
-  border-radius: 999px;
+.scene-object:hover,
+.scene-object:focus-visible {
+  transform: translateY(-7px);
+  filter: brightness(1.07)
+    drop-shadow(0 13px 9px color-mix(in oklab, var(--night-ink) 36%, transparent));
 }
 
-.hotspot-notes {
-  border-radius: 16px;
+.scene-object:focus-visible {
+  filter: brightness(1.08) drop-shadow(0 0 5px var(--sun))
+    drop-shadow(0 13px 9px color-mix(in oklab, var(--night-ink) 36%, transparent));
 }
 
-.hotspot-binder {
-  border-radius: 42% 42% 24% 24%;
+.scene-object-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  transition: opacity 1100ms ease;
 }
 
-.hotspot-star {
-  border-radius: 42%;
+.scene-object-image.is-visible {
+  opacity: 1;
 }
 
 .live-steam {
@@ -722,6 +748,8 @@
 @media (prefers-reduced-motion: reduce) {
   .bloom-app,
   .scene-hotspot,
+  .scene-object,
+  .scene-object-image,
   .desk-photo,
   .scene-dust,
   .lamp-light,

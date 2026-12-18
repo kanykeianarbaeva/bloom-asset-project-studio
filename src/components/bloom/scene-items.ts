@@ -12,6 +12,8 @@ export type SceneItemId =
   | "star-4"
   | "star-5";
 
+export type LiftedSceneItemId = Exclude<SceneItemId, "lamp">;
+
 interface SceneItemCopy {
   title: string;
   description: string;
@@ -36,6 +38,13 @@ const itemCopyEn = {
 };
 
 export function getSceneItemCopy(item: SceneItemId, language: BloomLanguage): SceneItemCopy {
-  const key = item.startsWith("star-") ? "star" : item;
+  const key =
+    item === "star-1" ||
+    item === "star-2" ||
+    item === "star-3" ||
+    item === "star-4" ||
+    item === "star-5"
+      ? "star"
+      : item;
   return language === "en" ? itemCopyEn[key] : itemCopy[key];
 }

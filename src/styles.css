@@ -167,6 +167,15 @@
   pointer-events: auto;
 }
 
+.bloom-header > .bloom-logo,
+.bloom-header h1 {
+  padding: 7px 14px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--background) 24%, transparent);
+  box-shadow: 0 3px 16px color-mix(in oklab, var(--night-ink) 5%, transparent);
+  backdrop-filter: blur(6px);
+}
+
 .bloom-header h1 {
   margin: 0;
   font-family: var(--font-handwritten);
@@ -315,8 +324,7 @@
   opacity: 1;
 }
 
-.lamp-light,
-.lamp-off-shade {
+.lamp-light {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -336,54 +344,6 @@
 
 .bloom-app[data-theme="day"] .lamp-light {
   opacity: 0.13;
-}
-
-.lamp-light.is-off {
-  opacity: 0;
-}
-
-.lamp-off-shade {
-  z-index: 3;
-  opacity: 0;
-  background: color-mix(in oklab, var(--night-ink) 52%, transparent);
-  backdrop-filter: brightness(0.76) saturate(0.78);
-}
-
-.lamp-off-shade.is-visible {
-  opacity: 1;
-}
-
-.scene-hotspot {
-  position: absolute;
-  z-index: 6;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 24px;
-  background: transparent;
-  cursor: pointer;
-  outline: none;
-  transition:
-    translate 240ms ease,
-    border-color 240ms ease,
-    background-color 240ms ease,
-    box-shadow 240ms ease;
-}
-
-.scene-hotspot:hover,
-.scene-hotspot:focus-visible {
-  translate: 0 -5px;
-  border-color: color-mix(in oklab, var(--paper) 52%, transparent);
-  background: color-mix(in oklab, var(--paper) 5%, transparent);
-  box-shadow: 0 12px 24px color-mix(in oklab, var(--night-ink) 20%, transparent);
-}
-
-.scene-hotspot:focus-visible {
-  border-color: var(--sun);
-  box-shadow: 0 0 0 4px color-mix(in oklab, var(--sun) 32%, transparent);
-}
-
-.hotspot-lamp {
-  border-radius: 46% 46% 40% 40%;
 }
 
 .scene-object {
@@ -747,13 +707,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bloom-app,
-  .scene-hotspot,
   .scene-object,
   .scene-object-image,
   .desk-photo,
   .scene-dust,
   .lamp-light,
-  .lamp-off-shade,
   .menu-trigger,
   .menu-close,
   .theme-option,

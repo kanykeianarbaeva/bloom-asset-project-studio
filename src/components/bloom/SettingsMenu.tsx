@@ -143,7 +143,7 @@ export function SettingsMenu({
                   title={copy.language}
                   onClick={() => onLanguageChange(language === "ru" ? "en" : "ru")}
                 >
-                  {language.toUpperCase()}
+                  {language === "ru" ? "EN" : "RU"}
                 </button>
                 <button
                   type="button"
@@ -154,9 +154,9 @@ export function SettingsMenu({
                   onClick={onSoundToggle}
                 >
                   {soundEnabled ? (
-                    <Volume2 aria-hidden="true" size={22} strokeWidth={1.6} />
-                  ) : (
                     <VolumeX aria-hidden="true" size={22} strokeWidth={1.6} />
+                  ) : (
+                    <Volume2 aria-hidden="true" size={22} strokeWidth={1.6} />
                   )}
                 </button>
               </div>

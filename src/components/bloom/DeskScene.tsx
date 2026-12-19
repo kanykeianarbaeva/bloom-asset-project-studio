@@ -7,23 +7,19 @@ export type { SceneItemId } from "./scene-items";
 interface DeskSceneProps {
   theme: "day" | "night";
   language: BloomLanguage;
-  lampOn: boolean;
   previewItem: SceneItemId | null;
   activeItem: SceneItemId | null;
   onPreviewItem: (item: SceneItemId | null) => void;
   onActivateItem: (item: SceneItemId) => void;
-  onToggleLamp: () => void;
 }
 
 export function DeskScene({
   theme,
   language,
-  lampOn,
   previewItem,
   activeItem,
   onPreviewItem,
   onActivateItem,
-  onToggleLamp,
 }: DeskSceneProps) {
   const visibleItem = previewItem ?? activeItem;
   const copy = visibleItem ? getSceneItemCopy(visibleItem, language) : undefined;
@@ -37,10 +33,8 @@ export function DeskScene({
         <SceneArt
           theme={theme}
           language={language}
-          lampOn={lampOn}
           onPreviewItem={onPreviewItem}
           onActivateItem={onActivateItem}
-          onToggleLamp={onToggleLamp}
         />
       </div>
       <div className="scene-caption" aria-live="polite">

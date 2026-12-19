@@ -34,7 +34,6 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [theme, setTheme] = useState<BloomTheme>("night");
   const [language, setLanguage] = useState<BloomLanguage>("ru");
-  const [lampOn, setLampOn] = useState(true);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
   const [previewItem, setPreviewItem] = useState<SceneItemId | null>(null);
   const [activeItem, setActiveItem] = useState<SceneItemId | null>(null);
@@ -44,18 +43,17 @@ function Index() {
     const settings = readBloomSettings(window.localStorage);
     setTheme(settings.theme);
     setLanguage(settings.language);
-    setLampOn(settings.lampOn);
     setSettingsLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!settingsLoaded) return;
-    writeBloomSettings(window.localStorage, { theme, language, lampOn });
+    writeBloomSettings(window.localStorage, { theme, language, lampOn: true });
     document.documentElement.lang = language;
-  }, [settingsLoaded, theme, language, lampOn]);
+  }, [settingsLoaded, theme, language]);
 
   return (
-    <div className="bloom-app" data-theme={theme} data-lamp={lampOn ? "on" : "off"}>
+    <div className="bloom-app" data-theme={theme} data-lamp="on">
       <header className="bloom-header">
         <BloomLogo />
         <h1>Your safe space</h1>
@@ -73,12 +71,10 @@ function Index() {
         <DeskScene
           theme={theme}
           language={language}
-          lampOn={lampOn}
           previewItem={previewItem}
           activeItem={activeItem}
           onPreviewItem={setPreviewItem}
           onActivateItem={setActiveItem}
-          onToggleLamp={() => setLampOn((current) => !current)}
         />
       </main>
 

@@ -7,10 +7,8 @@ import { getSceneItemCopy, type LiftedSceneItemId, type SceneItemId } from "./sc
 interface SceneArtProps {
   theme: "day" | "night";
   language: BloomLanguage;
-  lampOn: boolean;
   onPreviewItem: (item: SceneItemId | null) => void;
   onActivateItem: (item: SceneItemId) => void;
-  onToggleLamp: () => void;
 }
 
 const objectIds: LiftedSceneItemId[] = [
@@ -28,27 +26,17 @@ const objectIds: LiftedSceneItemId[] = [
 export function SceneArt({
   theme,
   language,
-  lampOn,
   onPreviewItem,
   onActivateItem,
-  onToggleLamp,
 }: SceneArtProps) {
   const sceneLabel = language === "en" ? "A cosy desk with a diary" : "Уютный стол с дневником";
-  const lampCopy = getSceneItemCopy("lamp", language);
-  const lampLabel = lampOn
-    ? language === "en"
-      ? "Turn off the lamp"
-      : "Выключить лампу"
-    : language === "en"
-      ? "Turn on the lamp"
-      : "Включить лампу";
 
   return (
     <div
       className="desk-art photo-scene"
       role="group"
       aria-label={sceneLabel}
-      data-lamp={lampOn ? "on" : "off"}
+      data-lamp="on"
     >
       <img
         className={`desk-photo night-photo ${theme === "night" ? "is-visible" : ""}`}
@@ -86,8 +74,7 @@ export function SceneArt({
         );
       })}
 
-      <div className={`lamp-light ${lampOn ? "" : "is-off"}`} aria-hidden="true" />
-      <div className={`lamp-off-shade ${lampOn ? "" : "is-visible"}`} aria-hidden="true" />
+      <div className="lamp-light" aria-hidden="true" />
 
       <div className={`live-steam ${theme === "day" ? "day-steam" : ""}`} aria-hidden="true">
         <span />
@@ -101,24 +88,7 @@ export function SceneArt({
         <span />
       </div>
 
-      <button
-        type="button"
-        className="scene-hotspot hotspot-lamp"
-        style={{ left: "6.2%", top: "0.5%", width: "28%", height: "36.5%" }}
-        aria-label={lampLabel}
-        aria-pressed={lampOn}
-        data-testid="scene-lamp"
-        onPointerEnter={() => onPreviewItem("lamp")}
-        onPointerLeave={() => onPreviewItem(null)}
-        onFocus={() => onPreviewItem("lamp")}
-        onBlur={() => onPreviewItem(null)}
-        onClick={() => {
-          onToggleLamp();
-          onActivateItem("lamp");
-        }}
-      >
-        <span className="sr-only">{lampCopy.title}</span>
-      </button>
+
     </div>
   );
 }

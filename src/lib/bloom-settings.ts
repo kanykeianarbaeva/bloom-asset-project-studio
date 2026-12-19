@@ -29,7 +29,7 @@ export function readBloomSettings(storage: ReadableStorage): BloomSettings {
     return {
       theme: stored.theme === "day" || stored.theme === "night" ? stored.theme : "night",
       language: stored.language === "en" ? "en" : "ru",
-      lampOn: typeof stored.lampOn === "boolean" ? stored.lampOn : true,
+      lampOn: true,
     };
   } catch {
     // A damaged or unavailable local store should never block the diary.

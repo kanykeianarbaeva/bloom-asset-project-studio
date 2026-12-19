@@ -19,11 +19,11 @@ describe("Bloom settings", () => {
     expect(readBloomSettings(storage)).toEqual({ theme: "day", language: "ru", lampOn: true });
   });
 
-  it("restores language and lamp choices", () => {
+  it("restores language but keeps the lamp lit even with an old off preference", () => {
     const storage = {
       getItem: vi.fn(() => JSON.stringify({ theme: "night", language: "en", lampOn: false })),
     };
-    expect(readBloomSettings(storage)).toEqual({ theme: "night", language: "en", lampOn: false });
+    expect(readBloomSettings(storage)).toEqual({ theme: "night", language: "en", lampOn: true });
   });
 
   it("keeps safe defaults when reading settings from the first version", () => {

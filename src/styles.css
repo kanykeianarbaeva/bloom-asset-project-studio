@@ -292,8 +292,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(100vw, 177.7778svh);
-  height: min(100svh, 56.25vw);
+  width: max(100vw, 177.7778svh);
+  height: max(100svh, 56.25vw);
   overflow: hidden;
   transform: translate(-50%, -50%);
   background: var(--background);

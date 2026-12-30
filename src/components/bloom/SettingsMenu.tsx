@@ -1,4 +1,4 @@
-import { Menu, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
+import { Mail, Menu, Moon, Sun, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { BloomLanguage, BloomTheme } from "@/lib/bloom-settings";
 import { BloomLogo } from "./BloomLogo";
@@ -10,6 +10,7 @@ interface SettingsMenuProps {
   onThemeChange: (theme: BloomTheme) => void;
   onLanguageChange: (language: BloomLanguage) => void;
   onSoundToggle: () => void;
+  onLetter: () => void;
 }
 
 const menuCopy = {
@@ -23,6 +24,7 @@ const menuCopy = {
     language: "Переключить на английский",
     soundOn: "Включить звуки",
     soundOff: "Выключить звуки",
+    letter: "Письмо",
   },
   en: {
     open: "Open menu",
@@ -34,6 +36,7 @@ const menuCopy = {
     language: "Switch to Russian",
     soundOn: "Turn sounds on",
     soundOff: "Turn sounds off",
+    letter: "Letter",
   },
 };
 
@@ -44,6 +47,7 @@ export function SettingsMenu({
   onThemeChange,
   onLanguageChange,
   onSoundToggle,
+  onLetter,
 }: SettingsMenuProps) {
   const [open, setOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -160,6 +164,17 @@ export function SettingsMenu({
                   )}
                 </button>
               </div>
+              <button
+                type="button"
+                className="menu-icon-button menu-letter"
+                onClick={() => {
+                  closeMenu();
+                  onLetter();
+                }}
+              >
+                <Mail aria-hidden="true" size={20} strokeWidth={1.6} />
+                {copy.letter}
+              </button>
             </div>
           </aside>
         </div>

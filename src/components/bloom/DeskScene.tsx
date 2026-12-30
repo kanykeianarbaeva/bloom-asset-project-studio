@@ -1,4 +1,6 @@
 import type { BloomLanguage } from "@/lib/bloom-settings";
+import type { DiarySection, StarId } from "@/lib/bloom-diary";
+import { usePhone } from "./diary/usePhone";
 import { SceneArt } from "./SceneArt";
 import { getSceneItemCopy, type SceneItemId } from "./scene-items";
 
@@ -11,6 +13,9 @@ interface DeskSceneProps {
   activeItem: SceneItemId | null;
   onPreviewItem: (item: SceneItemId | null) => void;
   onActivateItem: (item: SceneItemId) => void;
+  /** Stars that lie on the desk now. */
+  stars: StarId[];
+  onDropStar: (star: StarId, section: DiarySection) => void;
 }
 
 export function DeskScene({
@@ -20,7 +25,10 @@ export function DeskScene({
   activeItem,
   onPreviewItem,
   onActivateItem,
+  stars,
+  onDropStar,
 }: DeskSceneProps) {
+  const phone = usePhone();
   const visibleItem = previewItem ?? activeItem;
   const copy = visibleItem ? getSceneItemCopy(visibleItem, language) : undefined;
 
@@ -35,6 +43,8 @@ export function DeskScene({
           language={language}
           onPreviewItem={onPreviewItem}
           onActivateItem={onActivateItem}
+          stars={stars}
+          onDropStar={onDropStar}
         />
       </div>
       <div className="scene-caption" aria-live="polite">
@@ -50,8 +60,12 @@ export function DeskScene({
         ) : (
           <p>
             {language === "en"
-              ? "Hover over an object to discover where it leads"
-              : "Наведи на предмет — он подскажет, куда ведёт"}
+              ? phone
+                ? "Tap a thing to open it"
+                : "Hover over things to see what they do"
+              : phone
+                ? "Коснись предмета, чтобы открыть его"
+                : "Наведи на предмет — он подскажет, куда ведёт"}
           </p>
         )}
         <span className="caption-sparkle" aria-hidden="true">

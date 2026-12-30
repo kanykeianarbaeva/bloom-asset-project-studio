@@ -126,7 +126,7 @@
     margin: 0;
     min-width: 320px;
     min-height: 100svh;
-    overflow-x: hidden;
+    overflow-x: clip;
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-interface);
@@ -142,7 +142,7 @@
   isolation: isolate;
   width: 100%;
   height: 100svh;
-  overflow: hidden;
+  overflow: clip;
   background: var(--background);
   color: var(--foreground);
   transition:
@@ -255,8 +255,11 @@
     translate 180ms ease;
 }
 
-.menu-trigger {
+.header-actions {
+  display: flex;
+  align-items: center;
   justify-self: end;
+  gap: 12px;
 }
 
 .menu-trigger:hover,
@@ -292,9 +295,11 @@
 }
 
 .scene-canvas {
-  overflow: hidden;
+  overflow: clip;
   background: var(--background);
-  transition: background-color 900ms ease;
+  transition:
+    background-color 900ms ease,
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .desk-art {
@@ -303,7 +308,7 @@
   top: 50%;
   width: max(100vw, 177.7778svh);
   height: max(100svh, 56.25vw);
-  overflow: hidden;
+  overflow: clip;
   transform: translate(-50%, -50%);
   background: var(--background);
   transition: background-color 900ms ease;
@@ -322,6 +327,36 @@
 
 .desk-photo.is-visible {
   opacity: 1;
+}
+
+.desk-lights {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* The tall desk of a phone: 1228 x 1450, --u is one pixel of the picture. */
+.desk-art.is-tall {
+  --u: max(min(100vw / 690, 100svh / 1120), 100svh / 1450, 100vw / 1146);
+  --air: clamp(0px, (100svh - 1120 * var(--u)) * 0.4, 100 * var(--u));
+  left: calc(50vw - 573 * var(--u));
+  top: 0;
+  width: calc(1228 * var(--u));
+  height: calc(1450 * var(--u));
+  transform: none;
+}
+
+.is-tall .desk-lights {
+  inset: 0 auto auto 0;
+  width: calc(1536 * var(--u));
+  height: calc(864 * var(--u));
+}
+
+@media (max-width: 640px) and (max-height: 580px) {
+  .scene-caption {
+    display: none;
+  }
 }
 
 .lamp-light {
@@ -348,30 +383,69 @@
 
 .scene-object {
   position: absolute;
-  inset: 0;
   z-index: 1;
-  width: 100%;
-  height: 100%;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
   outline: none;
-  transition:
-    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    filter 260ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .scene-object:hover,
 .scene-object:focus-visible {
-  transform: translateY(-7px);
-  filter: brightness(1.07)
-    drop-shadow(0 13px 9px color-mix(in oklab, var(--night-ink) 36%, transparent));
+  z-index: 2;
 }
 
-.scene-object:focus-visible {
+.scene-object-lift {
+  --lift: -9px;
+  --grow: 1.018;
+  --tilt: 0deg;
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 0 transparent);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 420ms ease;
+}
+
+/* The tall desk has no shadows of its own under the things that were moved. */
+.is-tall .scene-object:not(.scene-object--diary) .scene-object-lift {
+  filter: drop-shadow(5px 7px 5px color-mix(in oklab, var(--night-ink) 38%, transparent));
+}
+
+.scene-object--pen .scene-object-lift {
+  --tilt: -2deg;
+}
+
+.scene-object--notes .scene-object-lift,
+.scene-object--binder .scene-object-lift {
+  --grow: 1.035;
+}
+
+.scene-object--star .scene-object-lift {
+  --lift: -6px;
+  --grow: 1.12;
+  --tilt: -8deg;
+}
+
+.scene-object:hover .scene-object-lift,
+.scene-object.is-drag .scene-object-lift,
+.scene-object[data-star-over] .scene-object-lift,
+.scene-object:focus-visible .scene-object-lift {
+  transform: translateY(var(--lift)) scale(var(--grow)) rotate(var(--tilt));
+  filter: brightness(1.06)
+    drop-shadow(0 14px 10px color-mix(in oklab, var(--night-ink) 46%, transparent));
+}
+
+.scene-object:focus-visible .scene-object-lift {
   filter: brightness(1.08) drop-shadow(0 0 5px var(--sun))
-    drop-shadow(0 13px 9px color-mix(in oklab, var(--night-ink) 36%, transparent));
+    drop-shadow(0 14px 10px color-mix(in oklab, var(--night-ink) 46%, transparent));
+}
+
+.scene-object:active .scene-object-lift {
+  transform: translateY(-3px) scale(1);
+  transition-duration: 120ms;
 }
 
 .scene-object-image {
@@ -379,7 +453,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-width: none;
   opacity: 0;
   pointer-events: none;
   user-select: none;
@@ -438,6 +512,34 @@
     color-mix(in oklab, var(--coffee) 24%, transparent) 0%,
     transparent 68%
   );
+}
+
+.lamp-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1100ms ease;
+}
+
+.lamp-stars.is-visible {
+  opacity: 1;
+}
+
+.lamp-stars span {
+  position: absolute;
+  width: 2.6%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--sun) 80%, transparent),
+    transparent 65%
+  );
+  mix-blend-mode: screen;
+  animation: lamp-twinkle 4.6s ease-in-out infinite;
 }
 
 .scene-dust {
@@ -523,6 +625,1236 @@
 .caption-sparkle {
   color: var(--sun);
   font-size: 0.95rem;
+}
+
+.bloom-header h1 {
+  transition: opacity 300ms ease;
+}
+
+.bloom-app[data-view="diary"] .bloom-header {
+  background: none;
+}
+
+.bloom-app[data-view="diary"] .bloom-header h1 {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.scene-canvas {
+  transform-origin: 47% 48%;
+}
+
+.bloom-app[data-view="diary"] .scene-canvas {
+  transform: scale(1.35);
+}
+
+.diary-view {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  overflow: clip;
+  outline: none;
+  color: var(--diary-ink);
+  --diary-ink: var(--coffee);
+  --diary-rule: color-mix(in oklab, var(--coffee) 24%, transparent);
+  animation: diary-in 520ms ease both;
+}
+
+.bloom-app[data-theme="night"] .diary-view {
+  --diary-ink: oklch(0.33 0.05 60);
+}
+
+.diary-view.is-closing {
+  animation: diary-out 380ms ease both;
+  pointer-events: none;
+}
+
+.diary-backdrop,
+.diary-zoom {
+  position: absolute;
+  inset: 0;
+}
+
+.diary-backdrop {
+  overflow: clip;
+  background: var(--background);
+}
+
+.diary-backdrop .diary-layer {
+  filter: blur(38px);
+  transform: scale(1.16);
+}
+
+.diary-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  opacity: 0;
+  user-select: none;
+  transition: opacity 1100ms ease;
+}
+
+.diary-layer.is-visible {
+  opacity: 1;
+}
+
+.diary-zoom {
+  /* The empty edges around the picture belong to the backdrop, which closes on a click. */
+  pointer-events: none;
+  animation: diary-zoom-in 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.diary-view.is-instant:not(.is-closing),
+.diary-view.is-instant:not(.is-closing) .diary-zoom {
+  animation: none;
+}
+
+.is-instant:not(.is-closing) .diary-page {
+  animation: fade-in 360ms ease both;
+}
+
+.is-closing .diary-zoom {
+  animation: diary-zoom-out 380ms ease-in both;
+}
+
+.diary-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1536px;
+  height: 1024px;
+  pointer-events: auto;
+  transform-origin: 0 0;
+  perspective: 2600px;
+  perspective-origin: 744px 500px;
+}
+
+.diary-scene {
+  position: absolute;
+  inset: 0;
+}
+
+.diary-stage.has-gaps .diary-scene {
+  mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent);
+}
+
+.diary-book {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    10.8% 83.5%,
+    14% 20.5%,
+    40% 16%,
+    82% 16%,
+    84.5% 41.5%,
+    88.5% 41.5%,
+    88.5% 53.5%,
+    85.5% 53.5%,
+    87.5% 82%,
+    11.5% 85%
+  );
+  cursor: text;
+}
+
+.diary-curl {
+  position: absolute;
+  max-width: none;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+.diary-curl.is-visible {
+  opacity: 1;
+}
+
+.diary-curl--left {
+  left: 200px;
+  top: 685px;
+}
+
+.diary-curl--right {
+  left: 730px;
+  top: 150px;
+}
+
+.diary-page {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  font-family: var(--font-handwritten);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 30px,
+    var(--diary-rule) 30px 31px,
+    transparent 31px 33px
+  );
+  pointer-events: none;
+}
+
+.diary-page p {
+  margin: 0;
+}
+
+.diary-date {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 33px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 33px;
+  white-space: nowrap;
+}
+
+.diary-time {
+  position: absolute;
+  left: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 35px;
+  opacity: 0.72;
+}
+
+.diary-text {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  color: var(--diary-ink);
+  font-family: var(--font-handwritten);
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 33px;
+  letter-spacing: 0;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  pointer-events: auto;
+}
+
+.diary-input {
+  display: block;
+  resize: none;
+  outline: none;
+  caret-color: var(--coral);
+}
+
+.diary-input::placeholder {
+  color: var(--diary-ink);
+  opacity: 0.5;
+}
+
+.diary-add {
+  position: absolute;
+  left: 0;
+  height: 33px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--diary-ink);
+  font-family: var(--font-handwritten);
+  font-size: 25px;
+  line-height: 33px;
+  opacity: 0.62;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 180ms ease;
+}
+
+.diary-add:hover,
+.diary-add:focus-visible {
+  opacity: 1;
+}
+
+.diary-add:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Star stickers */
+
+.sticker-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  margin: -39px 0 0 -39px;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.sticker {
+  cursor: grab;
+}
+
+button.sticker .star-outline {
+  pointer-events: auto;
+}
+
+button.sticker.is-drag {
+  z-index: 4;
+  cursor: grabbing;
+}
+
+button.sticker.is-fly,
+.scene-object--star.is-fly {
+  z-index: 4;
+  transition:
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+
+.sticker.is-fading,
+.scene-object--star.is-fading {
+  opacity: 0;
+}
+
+.star {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px color-mix(in oklab, var(--night-ink) 42%, transparent));
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 220ms ease;
+}
+
+.sticker.is-stuck .star {
+  filter: drop-shadow(0 1px 1px color-mix(in oklab, var(--night-ink) 38%, transparent));
+}
+
+.star polygon {
+  stroke-linejoin: round;
+}
+
+.star-outline {
+  fill: var(--star-line);
+  stroke: var(--star-line);
+  stroke-width: 15;
+}
+
+.star-border {
+  fill: var(--star-edge);
+  stroke: var(--star-edge);
+  stroke-width: 12;
+}
+
+.star-paper {
+  fill: var(--star-color);
+  stroke: var(--star-color);
+  stroke-width: 5;
+}
+
+.bloom-app {
+  --star-line: #6b4a33;
+  --star-edge: #fff3e0;
+  --star-1: #ea8db4;
+  --star-2: #bba2ee;
+  --star-3: #fbd8a2;
+  --star-4: #87d0d8;
+  --star-5: #d296dc;
+}
+
+.bloom-app[data-theme="night"] {
+  --star-line: #40241c;
+  --star-edge: #e6cbaa;
+  --star-1: #d9749a;
+  --star-2: #9c86d8;
+  --star-3: #edbd84;
+  --star-4: #6cadb4;
+  --star-5: #b878c2;
+}
+
+.star--1 {
+  --star-color: var(--star-1);
+}
+
+.star--2 {
+  --star-color: var(--star-2);
+  rotate: 7deg;
+}
+
+.star--3 {
+  --star-color: var(--star-3);
+  rotate: -6deg;
+}
+
+.star--4 {
+  --star-color: var(--star-4);
+  rotate: 4deg;
+}
+
+.star--5 {
+  --star-color: var(--star-5);
+  rotate: -9deg;
+}
+
+button.sticker:hover .star,
+button.sticker:focus-visible .star {
+  transform: scale(1.08);
+}
+
+button.sticker:focus-visible .star {
+  filter: drop-shadow(0 0 4px var(--coral));
+}
+
+button.sticker.is-drag .star {
+  transform: translateY(-6px) scale(1.16);
+  filter: drop-shadow(0 13px 8px color-mix(in oklab, var(--night-ink) 40%, transparent));
+}
+
+button.sticker.is-fresh .star {
+  animation: sticker-press 380ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+.scene-object--star {
+  cursor: grab;
+  touch-action: none;
+}
+
+.scene-object--star.is-drag {
+  z-index: 6;
+  cursor: grabbing;
+}
+
+/* Bookmark to the other part of the day */
+
+.diary-tab {
+  position: absolute;
+  left: 1217px;
+  top: 214px;
+  width: 41px;
+  height: 172px;
+  padding: 0;
+  transform: rotate(-4.6deg);
+  transform-origin: 0 0;
+  border: 1.5px solid color-mix(in oklab, var(--coffee) 78%, black);
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+  background: oklch(0.77 0.092 306);
+  box-shadow: 2px 3px 6px color-mix(in oklab, var(--night-ink) 45%, transparent);
+  color: oklch(0.3 0.05 60);
+  font-family: var(--font-handwritten);
+  font-size: 27px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 1100ms ease;
+}
+
+.diary-tab span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+}
+
+.bloom-app[data-theme="night"] .diary-tab {
+  filter: brightness(0.84);
+}
+
+.diary-stage .diary-tab:enabled:hover {
+  width: 50px;
+}
+
+.diary-tab:disabled {
+  cursor: default;
+}
+
+.diary-tab:disabled span {
+  opacity: 0.42;
+}
+
+.phone-bar .diary-tab {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 172px;
+  height: 44px;
+  transform: none;
+  border: 1.5px solid color-mix(in oklab, var(--coffee) 78%, black);
+  border-radius: 12px;
+}
+
+@media (hover: hover) {
+  .phone-bar .diary-tab,
+  .phone-arrow {
+    transition:
+      translate 260ms ease,
+      opacity 600ms ease;
+  }
+
+  .phone-bar .diary-tab:enabled:hover,
+  .phone-arrow:enabled:hover {
+    translate: 0 -2px;
+  }
+}
+
+.phone-bar .diary-tab span {
+  writing-mode: horizontal-tb;
+}
+
+.diary-tab:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+
+/* One page at a time on a phone */
+
+.is-phone {
+  --turn: 1150ms;
+  --slide: 900ms;
+  --glide: cubic-bezier(0.35, 0, 0.15, 1);
+  touch-action: pinch-zoom;
+}
+
+.is-phone:has(.diary-flip) {
+  --slide: var(--turn);
+}
+
+.is-phone.is-typing {
+  --slide: 450ms;
+}
+
+.is-phone.is-instant:not(.is-closing) .diary-page,
+.is-phone.is-instant .diary-tab span {
+  animation: fade-in 700ms ease backwards;
+}
+
+.is-phone .diary-stage {
+  --drag: 0px;
+  --lift: 0px;
+  translate: var(--drag) var(--lift);
+  transition:
+    transform var(--slide) var(--glide),
+    translate var(--slide) var(--glide);
+}
+
+.is-phone .diary-stage.is-held {
+  transition: none;
+}
+
+.is-phone .diary-stage.has-gaps .diary-scene {
+  mask-image: linear-gradient(to bottom, transparent, black 7%, black 93%, transparent);
+}
+
+.is-phone button.sticker.is-loose.is-rest .star {
+  transform: scale(0.74);
+}
+
+/* A star of the row stays in its place on the screen while the picture slides. */
+.is-phone button.sticker.is-loose.is-rest {
+  transition:
+    left var(--slide) var(--glide),
+    top var(--slide) var(--glide);
+}
+
+.diary-backdrop.is-wood .diary-layer {
+  filter: blur(6px);
+  object-fit: cover;
+  transform: scale(2.8);
+  transform-origin: 42% 75%;
+}
+
+.is-phone .diary-text {
+  touch-action: pinch-zoom;
+}
+
+.phone-bar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  height: 62px;
+  padding: 0 16px 10px;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.is-typing .phone-bar {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Nothing but the paper while the text is being written. */
+.bloom-logo {
+  transition: opacity 180ms ease;
+}
+
+.bloom-app:has(.is-typing) .bloom-logo {
+  opacity: 0;
+}
+
+.phone-bar > * {
+  pointer-events: auto;
+}
+
+.phone-arrow {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid color-mix(in oklab, var(--foreground) 24%, transparent);
+  border-radius: 50%;
+  background: var(--control-surface);
+  color: var(--foreground);
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  transition: opacity 600ms ease;
+}
+
+.phone-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.phone-arrow:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+/* Welcome letter */
+
+.diary-book.letter-book {
+  cursor: default;
+}
+
+.letter-page p {
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 33px;
+  text-indent: 26px;
+}
+
+.letter-page .letter-hello {
+  font-size: 32px;
+  font-weight: 600;
+  text-indent: 0;
+}
+
+.letter-page .letter-name {
+  padding-right: 22px;
+  font-size: 31px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.letter-guide {
+  padding-top: 26px;
+  background: none;
+}
+
+.letter-guide h2 {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 33px;
+  text-align: center;
+}
+
+.letter-guide ul {
+  display: grid;
+  grid-auto-rows: 78px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.letter-guide li {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+}
+
+.letter-guide strong,
+.letter-hint {
+  display: block;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 28px;
+}
+
+.letter-hint {
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.letter-icon {
+  display: flex;
+  height: 66px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.letter-icon img {
+  width: auto;
+  height: 62px;
+  max-width: none;
+  user-select: none;
+}
+
+.letter-icon .star {
+  width: 60px;
+  height: 60px;
+}
+
+.letter-start {
+  top: 484px;
+}
+
+/* Calendar */
+
+.calendar-board {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(
+    26.6% 14%,
+    42.6% 13.8%,
+    42.9% 11.8%,
+    46.8% 11.3%,
+    48% 5.6%,
+    51.6% 5.6%,
+    52.8% 11.3%,
+    56.6% 12%,
+    56.8% 13.8%,
+    74% 13.8%,
+    77.8% 87.4%,
+    23.2% 87.6%
+  );
+}
+
+.calendar-sheet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  font-family: var(--font-handwritten);
+}
+
+.calendar-head {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  height: 66px;
+  border-bottom: 1px solid var(--diary-rule);
+}
+
+.calendar-head h2 {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+}
+
+.calendar-arrow {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    transform 200ms ease,
+    opacity 200ms ease;
+}
+
+.calendar-arrow svg {
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.calendar-arrow:enabled:hover {
+  transform: scale(1.18);
+}
+
+.calendar-arrow:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: -4px;
+}
+
+.calendar-arrow:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+
+.calendar-weekdays,
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar-weekdays {
+  height: 44px;
+  align-items: center;
+  font-size: 26px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.calendar-grid {
+  height: 420px;
+  grid-auto-rows: 1fr;
+  border-top: 1px solid var(--diary-rule);
+  border-left: 1px solid var(--diary-rule);
+  animation: fade-in 320ms ease both;
+}
+
+.calendar-cell {
+  position: relative;
+  display: grid;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-right: 1px solid var(--diary-rule);
+  border-bottom: 1px solid var(--diary-rule);
+  background: none;
+  color: inherit;
+  font-family: var(--font-handwritten);
+  font-size: 29px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.calendar-cell.is-future {
+  color: color-mix(in oklab, var(--diary-ink) 48%, transparent);
+}
+
+.calendar-day {
+  cursor: pointer;
+  outline: none;
+  transition: background-color 180ms ease;
+}
+
+.calendar-day:hover {
+  background: color-mix(in oklab, var(--coffee) 9%, transparent);
+}
+
+.calendar-day:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--coral);
+}
+
+.calendar-number,
+.calendar-mood,
+.calendar-cell .checkin-circle {
+  grid-area: 1 / 1;
+}
+
+.calendar-number {
+  position: relative;
+}
+
+/* Only one of the two, the check-in or the entries, is there on this day. */
+.calendar-number.has-dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 3px);
+  width: 5px;
+  height: 5px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.calendar-mood {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--mood);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bloom-app[data-theme="night"] .calendar-mood,
+.bloom-app[data-theme="night"] .calendar-legend img {
+  filter: sepia(0.14) brightness(0.96);
+}
+
+.calendar-day:hover .calendar-mood {
+  transform: scale(1.1);
+}
+
+/* The very colours of the faces in the check-in. */
+.calendar-mood--1 {
+  --mood: #febe49;
+}
+
+.calendar-mood--2 {
+  --mood: #8bc1e1;
+}
+
+.calendar-mood--3 {
+  --mood: #b3bf75;
+}
+
+.calendar-mood--4 {
+  --mood: #6486bc;
+}
+
+.calendar-mood--5 {
+  --mood: #eb6d5e;
+}
+
+.calendar-cell .checkin-circle {
+  position: relative;
+  inset: auto;
+  width: 60px;
+  height: 58px;
+}
+
+.calendar-legend {
+  display: flex;
+  height: 82px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  list-style: none;
+}
+
+.calendar-legend img {
+  display: block;
+  width: 50px;
+  height: 50px;
+  max-width: none;
+}
+
+/* Check-in */
+
+.diary-page--checkin-left {
+  background: none;
+}
+
+.checkin-rule {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--diary-rule);
+}
+
+.checkin-title {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 33px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 33px;
+  white-space: nowrap;
+}
+
+.checkin-title--center {
+  text-align: center;
+}
+
+.checkin-choices {
+  position: absolute;
+  left: 0;
+  display: grid;
+  width: 100%;
+  height: 80px;
+  justify-content: center;
+}
+
+.checkin-choices--mood {
+  grid-template-columns: repeat(5, 81.6px);
+}
+
+.checkin-choices--heart {
+  grid-template-columns: repeat(3, 81.6px);
+  column-gap: 36px;
+}
+
+.checkin-choice {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  outline: none;
+  pointer-events: auto;
+}
+
+.checkin-choice:disabled {
+  cursor: default;
+}
+
+.checkin-choice img {
+  width: 74px;
+  height: 74px;
+  max-width: none;
+  user-select: none;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
+    filter 1100ms ease;
+}
+
+.bloom-app[data-theme="night"] .checkin-choice img {
+  filter: sepia(0.14) brightness(0.96);
+}
+
+.checkin-choice:enabled:hover img {
+  transform: translateY(-2px) scale(1.07);
+}
+
+.checkin-choices.has-choice .checkin-choice[aria-pressed="false"] img {
+  opacity: 0.7;
+}
+
+.checkin-choices.has-choice .checkin-choice[aria-pressed="false"]:enabled:hover img {
+  opacity: 1;
+}
+
+.checkin-choice:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 2px dashed var(--coral);
+  border-radius: 50%;
+}
+
+.checkin-circle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--diary-ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.checkin-circle path {
+  stroke-dasharray: 1;
+  animation: checkin-draw 520ms ease-out both;
+}
+
+.checkin-affirm {
+  position: absolute;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 24px 0 18px;
+  translate: -50% 0;
+  border: 1.5px solid color-mix(in oklab, var(--diary-ink) 62%, transparent);
+  border-radius: 23px;
+  background: color-mix(in oklab, var(--paper) 62%, transparent);
+  box-shadow: 0 3px 5px color-mix(in oklab, var(--coffee) 24%, transparent);
+  color: var(--diary-ink);
+  font-family: var(--font-handwritten);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.bloom-app[data-theme="night"] .checkin-affirm {
+  background: color-mix(in oklab, var(--paper) 30%, transparent);
+}
+
+.checkin-affirm:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 9px color-mix(in oklab, var(--coffee) 28%, transparent);
+}
+
+.checkin-affirm:active {
+  transform: translateY(1px);
+}
+
+.checkin-affirm:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+
+.checkin-affirm svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--sun);
+  stroke: var(--diary-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.checkin-phrase {
+  position: absolute;
+  left: 0;
+  display: grid;
+  width: 100%;
+  height: 66px;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 33px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.checkin-phrase.is-fresh span {
+  animation: checkin-phrase 1200ms ease-out both;
+}
+
+.checkin-number {
+  position: absolute;
+  left: 0;
+  width: 24px;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 33px;
+}
+
+.diary-ruler {
+  left: 0;
+  top: 0;
+  height: auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.diary-turn {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.diary-turn--back {
+  clip-path: polygon(17.7% 19.5%, 19% 19.5%, 17.6% 72%, 21% 73%, 22.6% 81.5%, 15% 82.5%);
+}
+
+.diary-turn--forward {
+  clip-path: polygon(78.5% 16%, 80% 16%, 84% 78.5%, 74.5% 78.5%, 76.5% 70%, 80.6% 67.5%);
+}
+
+.diary-turn:focus-visible {
+  background: color-mix(in oklab, var(--coral) 45%, transparent);
+}
+
+.diary-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.diary-paper {
+  position: absolute;
+  background-size: 1536px 1024px;
+}
+
+.diary-paper-content {
+  position: absolute;
+  width: 1536px;
+  height: 1024px;
+}
+
+.diary-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 744px 500px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  animation: diary-turn-forward var(--turn, 850ms) cubic-bezier(0.45, 0.05, 0.3, 1) both;
+}
+
+.diary-leaf.is-back {
+  animation-name: diary-turn-back;
+}
+
+.diary-face {
+  backface-visibility: hidden;
+}
+
+.diary-face--back {
+  transform: rotateY(180deg);
+}
+
+.diary-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.diary-shade--right {
+  background: linear-gradient(to right, transparent, oklch(0.3 0.05 50 / 42%));
+}
+
+.diary-shade--left {
+  background: linear-gradient(to left, transparent, oklch(0.3 0.05 50 / 42%));
+}
+
+.diary-face .diary-shade {
+  animation: diary-shade var(--turn, 850ms) ease-in-out both;
+}
+
+.diary-notice {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--menu-surface);
+  color: var(--menu-foreground);
+  font-size: 0.9rem;
 }
 
 .menu-layer {
@@ -625,6 +1957,11 @@
   letter-spacing: 0.12em;
 }
 
+.menu-letter {
+  gap: 10px;
+  font-weight: 600;
+}
+
 .menu-icon-button[aria-pressed="true"] {
   background: color-mix(in oklab, var(--sage) 32%, transparent);
 }
@@ -646,6 +1983,18 @@
   }
 }
 
+@keyframes lamp-twinkle {
+  0%,
+  100% {
+    opacity: 0.1;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.1);
+  }
+}
+
 @keyframes photo-dust {
   0%,
   100% {
@@ -655,6 +2004,86 @@
   50% {
     opacity: 0.75;
     transform: translate(12px, -15px);
+  }
+}
+
+@keyframes diary-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes diary-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes diary-zoom-in {
+  from {
+    transform: translateY(5%) scale(0.72);
+  }
+}
+
+@keyframes diary-zoom-out {
+  to {
+    transform: translateY(4%) scale(0.8);
+  }
+}
+
+@keyframes sticker-press {
+  from {
+    transform: translateY(-6px) scale(1.2);
+  }
+  55% {
+    transform: scale(0.9);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes checkin-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes checkin-phrase {
+  from {
+    opacity: 0;
+    clip-path: inset(-8px 100% -8px -8px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-8px);
+  }
+}
+
+@keyframes diary-turn-forward {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+
+@keyframes diary-turn-back {
+  from {
+    transform: rotateY(-180deg);
+  }
+  to {
+    transform: rotateY(0deg);
+  }
+}
+
+@keyframes diary-shade {
+  50% {
+    opacity: 1;
   }
 }
 
@@ -707,7 +2136,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bloom-app,
-  .scene-object,
+  .scene-canvas,
+  .diary-layer,
+  .scene-object-lift,
   .scene-object-image,
   .desk-photo,
   .scene-dust,
@@ -720,7 +2151,18 @@
   }
 
   .live-steam span,
+  .diary-view,
+  .diary-zoom,
+  .calendar-grid,
+  .is-instant:not(.is-closing) .diary-page,
+  .star,
+  button.sticker.is-fresh .star,
+  button.sticker.is-fly,
+  .scene-object--star.is-fly,
+  .checkin-circle path,
+  .checkin-phrase.is-fresh span,
   .scene-dust span,
+  .lamp-stars span,
   .menu-backdrop,
   .settings-panel {
     animation: none;

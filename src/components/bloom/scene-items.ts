@@ -24,17 +24,17 @@ const itemCopy = {
   diary: { title: "Дневник", description: "свободные записи сегодняшнего дня" },
   pen: { title: "Перьевая ручка", description: "новая запись в дневнике" },
   notes: { title: "Стопка заметок", description: "чек-ин сегодняшнего дня" },
-  binder: { title: "Биндер", description: "календарь настроения" },
-  star: { title: "Звезда-стикер", description: "маленькое украшение для страниц" },
+  binder: { title: "Зажим", description: "календарь настроения" },
+  star: { title: "Звезда-стикер", description: "перетащи её в дневник или на заметки" },
 };
 
 const itemCopyEn = {
   lamp: { title: "Lamp", description: "click to change the light" },
-  diary: { title: "Diary", description: "free writing for today" },
-  pen: { title: "Fountain pen", description: "a new diary entry" },
+  diary: { title: "Diary", description: "write about your day" },
+  pen: { title: "Fountain pen", description: "start a new entry" },
   notes: { title: "Notes", description: "today’s check-in" },
-  binder: { title: "Binder clip", description: "your mood calendar" },
-  star: { title: "Star sticker", description: "a little decoration for your pages" },
+  binder: { title: "Clipboard", description: "your mood calendar" },
+  star: { title: "Star sticker", description: "drag it onto the diary or the notes" },
 };
 
 export function getSceneItemCopy(item: SceneItemId, language: BloomLanguage): SceneItemCopy {

@@ -1,15 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { BloomLogo } from "@/components/bloom/BloomLogo";
-import { DeskScene, type SceneItemId } from "@/components/bloom/DeskScene";
-import { SettingsMenu } from "@/components/bloom/SettingsMenu";
-import { useAmbientSound } from "@/components/bloom/useAmbientSound";
-import {
-  readBloomSettings,
-  writeBloomSettings,
-  type BloomLanguage,
-  type BloomTheme,
-} from "@/lib/bloom-settings";
+import { BloomApp } from "@/components/bloom/BloomApp";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,61 +18,5 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Index,
+  component: BloomApp,
 });
-
-function Index() {
-  const [theme, setTheme] = useState<BloomTheme>("night");
-  const [language, setLanguage] = useState<BloomLanguage>("ru");
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [previewItem, setPreviewItem] = useState<SceneItemId | null>(null);
-  const [activeItem, setActiveItem] = useState<SceneItemId | null>(null);
-  const { soundEnabled, toggleSound } = useAmbientSound();
-
-  useEffect(() => {
-    const settings = readBloomSettings(window.localStorage);
-    setTheme(settings.theme);
-    setLanguage(settings.language);
-    setSettingsLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!settingsLoaded) return;
-    writeBloomSettings(window.localStorage, { theme, language, lampOn: true });
-    document.documentElement.lang = language;
-  }, [settingsLoaded, theme, language]);
-
-  return (
-    <div className="bloom-app" data-theme={theme} data-lamp="on">
-      <header className="bloom-header">
-        <BloomLogo />
-        <h1>Your safe space</h1>
-        <SettingsMenu
-          theme={theme}
-          language={language}
-          soundEnabled={soundEnabled}
-          onThemeChange={setTheme}
-          onLanguageChange={setLanguage}
-          onSoundToggle={() => void toggleSound()}
-        />
-      </header>
-
-      <main className="bloom-main">
-        <DeskScene
-          theme={theme}
-          language={language}
-          previewItem={previewItem}
-          activeItem={activeItem}
-          onPreviewItem={setPreviewItem}
-          onActivateItem={setActiveItem}
-        />
-      </main>
-
-      {settingsLoaded ? (
-        <span data-testid="bloom-ready" className="sr-only">
-          Bloom готов
-        </span>
-      ) : null}
-    </div>
-  );
-}

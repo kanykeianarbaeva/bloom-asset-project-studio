@@ -1,8 +1,5 @@
 # Bloom Asset Project Studio
 
-привет! мой проект называется bloom. 
-поможешь его создать? ознакомься с тз и если готова то делай 1 шаг, там есть готовые ассеты - используй их!
-
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
